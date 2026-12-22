@@ -245,28 +245,48 @@ questions = [
     ("What is the capital of New Zealand?", "Wellington"),
 ]
 
+# Colours for the terminal
+GREEN = "\033[92m"
+RED = "\033[91m"
+YELLOW = "\033[93m"
+CYAN = "\033[96m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
 def main():
-    print("Welcome to the Quiz Game!")
+    print(f"{BOLD}{CYAN}Welcome to the Quiz Game!{RESET}")
     print(f"Number of questions: {len(questions)}")
+    print("Type the letter of your answer: A, B, C or D.")
     print("Type 'quit' at any time to stop.\n")
 
     qs = questions[:]
     random.shuffle(qs)
+    all_answers = [answer for _, answer in questions]
 
     score = 0
     asked = 0
     for q, answer in qs:
-        user_answer = input(f"{asked + 1}. {q} ")
-        if user_answer.strip().lower() == "quit":
+        # Build 4 options: the correct answer plus 3 random wrong ones
+        wrong = random.sample([a for a in all_answers if a != answer], 3)
+        options = wrong + [answer]
+        random.shuffle(options)
+        correct_letter = "ABCD"[options.index(answer)]
+
+        print(f"{BOLD}{YELLOW}Q{asked + 1}. {q}{RESET}")
+        for letter, option in zip("ABCD", options):
+            print(f"  {CYAN}{letter}){RESET} {option}")
+
+        user_answer = input("Your answer: ").strip().upper()
+        if user_answer == "QUIT":
             break
         asked += 1
-        if user_answer.strip().lower() == answer.strip().lower():
-            print("Correct! Well done.")
+        if user_answer == correct_letter:
+            print(f"{GREEN}Correct! Well done.{RESET}\n")
             score += 1
         else:
-            print(f"Wrong. The correct answer is: {answer}")
+            print(f"{RED}Wrong. The correct answer is {correct_letter}) {answer}{RESET}\n")
 
-    print(f"\nGame over. Your score: {score} out of {asked}")
+    print(f"{BOLD}Game over. Your score: {score} out of {asked}{RESET}")
 
 if __name__ == "__main__":
     main()
